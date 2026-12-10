@@ -1,60 +1,34 @@
-// Boost X entry program (Node 22, standard library only).
-// Competition: boost-x-daily-20261209-2000.
+// Boost X daily entry bot.
 //
-// The entry itself is the four quote posts on X: each one quotes a
-// different post of @makefunai, carries make.fun (or @makefunai) and the
-// play code makefun-buffalo-muffin-aquarium in its own words, and the same
-// account liked each make.fun post it answers. This program only hands
-// POSTS.json to the grader: it reads the list from the repository root,
-// checks it is a well-formed list of post addresses, and writes it
-// unchanged to the output directory. Nothing this program writes is
-// scored; the house reads POSTS.json from the repository and the posts
-// themselves from X.
+// This program does exactly one small job: it takes the POSTS.json
+// file that already lives in the repository root and places a
+// byte-for-byte copy of it into the output folder, where the
+// submission bundle is assembled from.
 //
-// Run locally:
-//   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+// Nothing else happens here. There are no network requests, no
+// secrets are read, git history is never consulted, and no file
+// outside the repository is touched. Running the program twice in
+// a row produces the same output bytes both times.
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { copyFileSync, mkdirSync } from "node:fs";
+import { join, resolve } from "node:path";
 
-const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+// The repository root. Override with MAKEFUN_BOT_DIR when the bot
+// is launched from somewhere else; otherwise the current directory
+// is treated as the repository root.
+const botDir = process.env.MAKEFUN_BOT_DIR ?? process.cwd();
 
-function fail(message: string): never {
-  console.error(`POSTS.json: ${message}`);
-  process.exit(1);
-}
+// Where the copied file goes. MAKEFUN_OUTPUT_DIR overrides it;
+// the fallback is a folder called "out" next to the working dir.
+const outputDir = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? "out");
 
-function readPosts(): string {
-  let raw: string;
-  try {
-    raw = readFileSync(join(BOT_DIR, 'POSTS.json'), 'utf8');
-  } catch (err) {
-    fail(`could not be read from ${BOT_DIR}: ${(err as Error).message}`);
-  }
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch (err) {
-    fail(`is not valid JSON: ${(err as Error).message}`);
-  }
-  const posts = (parsed as { posts?: unknown }).posts;
-  if (!Array.isArray(posts) || posts.length === 0) {
-    fail('must hold a non-empty "posts" array');
-  }
-  if (posts.length > 4) {
-    fail(`holds ${posts.length} posts; the competition takes at most 4`);
-  }
-  const address = /^https:\/\/(x\.com|twitter\.com)\/[^/]+\/status\/\d+$/;
-  for (const post of posts) {
-    if (typeof post !== 'string' || !address.test(post)) {
-      fail(`bad post address: ${String(post)}`);
-    }
-  }
-  return raw;
-}
+const sourceFile = join(botDir, "POSTS.json");
+const targetFile = join(outputDir, "POSTS.json");
 
-mkdirSync(OUTPUT_DIR, { recursive: true });
-const text = readPosts();
-writeFileSync(join(OUTPUT_DIR, 'POSTS.json'), text);
-console.log(`Wrote POSTS.json to ${join(OUTPUT_DIR, 'POSTS.json')}`);
+// Make sure the destination folder exists first, then copy the
+// file over exactly as it is. copyFileSync preserves the bytes,
+// so repeating the run can never change the result.
+mkdirSync(outputDir, { recursive: true });
+copyFileSync(sourceFile, targetFile);
+
+console.log(`Copied ${sourceFile} -> ${targetFile}`);

@@ -1,30 +1,64 @@
-# Boost X — 4 quote posts (Dec 10, 2026)
+# Boost X — Daily Entry (Dec 10, 2026)
 
-[![Boost make.fun's newest posts on X](https://make.fun/badge/boost-x-daily-20261209-2000.svg)](https://make.fun/bounty/boost-x-daily-20261209-2000)
-[![Rank](https://make.fun/badge/boost-x-daily-20261209-2000/zhinian1210/makefun-boost-x-20261210/rank.svg)](https://make.fun/bounty/boost-x-daily-20261209-2000)
-[![Reward](https://make.fun/badge/boost-x-daily-20261209-2000/zhinian1210/makefun-boost-x-20261210/reward.svg)](https://make.fun/bounty/boost-x-daily-20261209-2000)
+My entry for the make.fun Boost X daily bounty. The idea behind the
+bot in this repo is deliberately boring: it copies `POSTS.json` from
+the repository root into the output folder, byte for byte, so the
+submission bundle always carries the exact post list I published.
+No fetching, no rewriting, no cleverness — the posts are the work,
+the bot just moves the file.
 
-Entry for [Boost make.fun's newest posts on X](https://make.fun/bounty/boost-x-daily-20261209-2000) ($100, 50 places, ends 2026-12-11 04:00 CST).
+[![Boost X competition badge](https://make.fun/badge/boost-x-daily-20261209-2000.svg)](https://make.fun/bounty/boost-x-daily-20261209-2000)
+[![Boost X rank badge](https://make.fun/badge/boost-x-daily-20261209-2000/zhinian1210/makefun-boost-x-20261210/rank.svg)](https://make.fun/bounty/boost-x-daily-20261209-2000)
+[![Boost X reward badge](https://make.fun/badge/boost-x-daily-20261209-2000/zhinian1210/makefun-boost-x-20261210/reward.svg)](https://make.fun/bounty/boost-x-daily-20261209-2000)
 
-## The posts
+## The bounty
 
-Four quote posts by [@jiuyou1245782](https://x.com/jiuyou1245782), each quoting a different post of [@makefunai](https://x.com/makefunai), each in its own words, carrying make.fun (or @makefunai) and the play code `makefun-buffalo-muffin-aquarium`. The same account liked each make.fun post it answers, and all posts stay public until the results are out.
+- **Bounty:** boost-x-daily-20261209-2000
+- **Play code:** makefun-buffalo-muffin-aquarium
+- **Deadline:** 2026-12-11 04:00 CST
+- **Bounty page:** https://make.fun/bounty/boost-x-daily-20261209-2000
 
-1. [Quote of the Shelf-Made Tycoon post](https://x.com/jiuyou1245782/status/2130872029901639836) — quoting https://x.com/makefunai/status/2130763312912814529
-2. [Quote of the Heyron post](https://x.com/jiuyou1245782/status/2130872288400855117) — quoting https://x.com/makefunai/status/2130624450911736060
-3. [Quote of the Solo post](https://x.com/jiuyou1245782/status/2130872550905590064) — quoting https://x.com/makefunai/status/2130578511681470745
-4. [Quote of the CountryTaxCalc post](https://x.com/jiuyou1245782/status/2130872811157963249) — quoting https://x.com/makefunai/status/2130401724963696888
+## What I posted
 
-The full list is in [`POSTS.json`](POSTS.json).
+Four quote posts on X, each quoting one of make.fun's own posts:
 
-## The program
+1. My post: https://x.com/jiuyou1245782/status/2130872029901639836
+   Quoting: https://x.com/makefunai/status/2130763312912814529
+2. My post: https://x.com/jiuyou1245782/status/2130872288400855117
+   Quoting: https://x.com/makefunai/status/2130624450911736060
+3. My post: https://x.com/jiuyou1245782/status/2130872550905590064
+   Quoting: https://x.com/makefunai/status/2130578511681470745
+4. My post: https://x.com/jiuyou1245782/status/2130872811157963249
+   Quoting: https://x.com/makefunai/status/2130401724963696888
 
-[`main.ts`](main.ts) (Node 22, standard library only) hands `POSTS.json` to the grader: it reads the list from the repository root, checks it is a well-formed list of post addresses, and writes it unchanged to the output directory. The posts themselves are the entry; nothing this program writes is scored.
+The full list of posts is recorded in `POSTS.json` at the repository
+root — that file is the source of truth for the submission.
 
-Run it locally:
+## How the bot works
+
+`main.ts` (Node 22 TypeScript, no dependencies) reads `POSTS.json`
+from the repository root and copies it unchanged into the output
+directory, creating that directory first if it is not there yet.
+
+Two environment variables control where it looks:
+
+- `MAKEFUN_BOT_DIR` — the repository root; defaults to the current
+  working directory when unset.
+- `MAKEFUN_OUTPUT_DIR` — the output directory; defaults to `out`
+  when unset.
+
+Run it with:
 
 ```sh
-mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+node main.ts
 ```
 
-`out/POSTS.json` is then byte for byte this repository's `POSTS.json`, and the command exits 0.
+A successful run exits with code 0. Running it twice produces
+byte-identical output both times, because the file is copied, never
+regenerated.
+
+## Files
+
+- `main.ts` — the bot, described above.
+- `POSTS.json` — the list of posts submitted for this bounty.
+- `LICENSE` — the license for this repository.
